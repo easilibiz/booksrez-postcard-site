@@ -1,0 +1,2 @@
+mailing_id,addressee,mailing_address_full,street_and_unit,city,state,zip_code,distinct_llcs,distinct_properties,property_addresses,postal_validation_status
+DEMO-MAIL-001,PROPERTY OWNER,"100 SAMPLE AVE, FLUSHING, NY 11368",100 SAMPLE AVE,FLUSHING,NY,11368,7,11,"25 SAMPLE ST, NY 11368 | 30 SAMPLE ST, NY 11369",CASS_DPV_VALIDATED_PRINT_APPROVED

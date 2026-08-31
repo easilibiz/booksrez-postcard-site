@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1788006606540,
+      "tag": "0000_last_micromacro",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1788008728466,
+      "tag": "0001_illegal_hercules",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1788008748792,
+      "tag": "0002_stormy_aaron_stack",
+      "breakpoints": true
+    }
+  ]
+}
