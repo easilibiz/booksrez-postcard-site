@@ -115,6 +115,8 @@ function deriveChicagoGeography(row, evidence) {
 }
 
 function postalApproved(market, row) {
+  const releaseStatus = row.campaign_release_status || '';
+  if (releaseStatus && !/PRINT[_ -]?APPROVED|READY[_ -]?TO[_ -]?MAIL|RELEASED/i.test(releaseStatus)) return false;
   if (market === 'nyc') return !/^NOT_/i.test(row.postal_validation_status || '') && /VALID|CASS|DPV/i.test(row.postal_validation_status || '');
   return !/^NOT_/i.test(row.usps_cass_dpv_status || '') && !/^NOT_/i.test(row.mailing_status || '') && /MAIL_READY|PRINT_APPROVED/i.test(row.mailing_status || '');
 }
@@ -122,13 +124,31 @@ function postalApproved(market, row) {
 function prepareNyc(row, campaignId, baseUrl) {
   const llcCount = Number(row.distinct_llcs);
   const propertyCount = Number(row.distinct_properties);
-  const geo = deriveNycGeography(row);
+  const derivedGeo = deriveNycGeography(row);
+  const geo = row.holdings_geography_label ? {
+    kind: row.holdings_geography_scope || derivedGeo.kind,
+    label: row.holdings_geography_label,
+    detail: row.dominant_holdings_borough ? `${row.dominant_holdings_borough}-centered holdings` : derivedGeo.detail,
+    variant: row.personalization_segment || derivedGeo.variant,
+  } : derivedGeo;
   const token = randomBytes(24).toString('base64url');
   const recipientId = row.mailing_id || `NYC-${sha256(row.mailing_address_full).slice(0, 18)}`;
   const personalizedUrl = `${baseUrl}/r/${token}`;
   return {
-    website: { id: recipientId, tokenHash: sha256(token), campaignId, marketCode: 'nyc', llcCount, propertyCount, llcCountBand: band(llcCount), geographyKind: geo.kind, geographyLabel: geo.label, geographyDetail: geo.detail, state: 'NY', messageVariant: geo.variant },
-    vendor: { campaign_id: campaignId, mail_piece_id: recipientId, addressee: row.addressee || 'PROPERTY OWNER', street_and_unit: row.street_and_unit, city: row.city, state: row.state, zip_code: row.zip_code, mailing_address_full: row.mailing_address_full, llc_count: llcCount, property_count: propertyCount, holdings_area: geo.label, message_variant: geo.variant, personalized_url: personalizedUrl, qr_value: personalizedUrl },
+    website: {
+      id: recipientId, tokenHash: sha256(token), campaignId, marketCode: 'nyc', llcCount, propertyCount,
+      llcCountBand: row.llc_count_band || band(llcCount), geographyKind: geo.kind, geographyLabel: geo.label,
+      geographyDetail: geo.detail, state: 'NY', messageVariant: row.personalization_segment || geo.variant,
+      landingHeadline: row.landing_page_headline || null, landingBody: row.landing_page_body || null,
+      landingCta: row.landing_page_cta || null,
+    },
+    vendor: {
+      campaign_id: campaignId, mail_piece_id: recipientId, addressee: row.addressee || 'PROPERTY OWNER',
+      street_and_unit: row.street_and_unit, city: row.city, state: row.state, zip_code: row.zip_code,
+      mailing_address_full: row.mailing_address_full, llc_count: llcCount, property_count: propertyCount,
+      holdings_area: geo.label, message_variant: row.personalization_segment || geo.variant,
+      postcard_personalized_line: row.postcard_personalized_line || '', personalized_url: personalizedUrl, qr_value: personalizedUrl,
+    },
   };
 }
 

@@ -16,7 +16,7 @@ The public website never receives mailing addresses, addressee names, LLC names,
 1. Finish service-provider screening, CASS/DPV validation, suppression, and print approval in the metro data project.
 2. Run `campaign:prepare` against the dated, print-approved CSV.
 3. Keep the generated campaign directory frozen. Regenerating it changes every QR URL.
-4. Upload only the privacy-safe website JSONL to the website database with `campaign:upload`.
+4. Import only the privacy-safe website JSONL into PostgreSQL with `campaign:import`.
 5. Send only the vendor CSV to the postcard vendor. The `qr_value` column is the value the vendor encodes as the variable QR code.
 6. Test several printed proofs with a real phone before releasing postage.
 
@@ -45,21 +45,21 @@ pnpm campaign:prepare -- --market chicago --input "<print-approved Chicago CSV>"
 
 Parcel evidence distinguishes Chicago-centered, suburban, and mixed portfolios. Cook County alone is not assumed to mean Chicago city.
 
-## Upload to the website
+## Import into PostgreSQL
 
-Configure `CAMPAIGN_IMPORT_SECRET` in the hosted site, then set the same secret and the deployed URL in the local environment before upload:
+Run the import on the VPS, where PostgreSQL is reachable only through the private application network:
 
 ```powershell
-$env:BOOKSREZ_SITE_URL="https://booksrez.com"
-$env:CAMPAIGN_IMPORT_SECRET="<secret>"
-pnpm campaign:upload -- "<frozen campaign folder>" "NYC-2026-01"
+$env:DATABASE_URL="postgresql://booksrez:<password>@postgres:5432/booksrez"
+pnpm campaign:import -- "<frozen campaign folder>" "NYC-POSTCARD-2026-01"
 ```
 
-The upload route accepts at most 250 privacy-safe records per request; the uploader sends batches of 200.
+The importer refuses to replace an existing recipient with a different token hash. This protects QR links that may already be printed or in the mail.
 
 ## Release controls
 
 - Preparation stops when postal validation or print approval is missing.
+- The current New York campaign remains on hold and cannot generate a production package until all rows pass the release gate.
 - `--allow-unvalidated` exists only for dry-run testing and should never be used to create a live print file.
 - Tokens contain 192 bits of randomness; the database stores only SHA-256 token hashes.
 - Personalized routes are marked `noindex` and do not inherit the public social-sharing image.

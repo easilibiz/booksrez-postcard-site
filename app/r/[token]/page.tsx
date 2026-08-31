@@ -1,6 +1,7 @@
 import { ArrowRight, CheckCircle2, MapPin, ShieldCheck } from 'lucide-react';
 import type { Metadata } from 'next';
 import { ContactForm } from '@/components/contact-form';
+import { VisitTracker } from '@/components/visit-tracker';
 import { getPersonalizedMessage } from '@/lib/personalization';
 
 export const dynamic = 'force-dynamic';
@@ -35,6 +36,7 @@ export default async function RecipientPage({ params }: { params: Promise<{ toke
 
   return (
     <main className="recipient-page">
+      <VisitTracker token={message.token} />
       <header className="site-header">
         <a className="brand" href="/">Books<span>Rez</span></a>
         <span className="campaign-mark">A private BooksRez invitation</span>

@@ -1,3 +1,6 @@
+export * from './personalization-postgres';
+
+/* Legacy D1 implementation retained temporarily during the local migration.
 import { and, eq } from 'drizzle-orm';
 import { ensureDatabase, getDb, hashPublicToken } from '@/db';
 import { campaignEvents, campaigns, recipientSnapshots } from '@/db/schema';
@@ -94,3 +97,4 @@ export async function getPersonalizedMessage(token: string): Promise<Personalize
     ctaLabel: campaign.ctaLabel,
   };
 }
+*/

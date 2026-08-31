@@ -3,6 +3,8 @@
 @import 'shadcn/tailwind.css';
 
 :root {
+  --font-body: "Segoe UI", Arial, sans-serif;
+  --font-heading: "Segoe UI", Arial, sans-serif;
   --ink: #112d2c;
   --ink-soft: #36514f;
   --paper: #f6f1e8;

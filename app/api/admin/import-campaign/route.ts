@@ -1,3 +1,8 @@
+export async function POST() {
+  return new Response(null, { status: 404 });
+}
+
+/* Legacy D1 implementation retained temporarily during the local migration.
 import { env } from 'cloudflare:workers';
 import { NextResponse } from 'next/server';
 import { ensureDatabase, getDb } from '@/db';
@@ -108,3 +113,4 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: error instanceof Error ? error.message : 'Import failed.' }, { status: 400 });
   }
 }
+*/

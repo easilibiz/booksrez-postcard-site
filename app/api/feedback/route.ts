@@ -1,3 +1,6 @@
+export { POST } from '@/server/feedback-route';
+
+/* Legacy D1 implementation retained temporarily during the local migration.
 import { NextResponse } from 'next/server';
 import { ensureDatabase, getDb } from '@/db';
 import { campaignEvents, feedback, leads } from '@/db/schema';
@@ -59,3 +62,4 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: 'Unable to save feedback' }, { status: 500 });
   }
 }
+*/
