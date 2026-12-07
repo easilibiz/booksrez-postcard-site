@@ -8,9 +8,11 @@ type Props = {
   campaignId?: string;
   recipientToken?: string;
   submitLabel?: string;
+  variant?: 'default' | 'original';
+  showMessage?: boolean;
 };
 
-export function ContactForm({ formType = 'evaluation', campaignId, recipientToken, submitLabel }: Props) {
+export function ContactForm({ formType = 'evaluation', campaignId, recipientToken, submitLabel, variant = 'default', showMessage = true }: Props) {
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -40,22 +42,22 @@ export function ContactForm({ formType = 'evaluation', campaignId, recipientToke
   }
 
   return (
-    <form className="contact-form" onSubmit={submit}>
+    <form className={variant === 'original' ? 'contact-form form-grid original-form' : 'contact-form'} onSubmit={submit}>
       <label>Name<input name="name" required maxLength={120} /></label>
       <label>Email<input name="email" type="email" required maxLength={160} /></label>
       {formType === 'evaluation' ? <>
         <label>Number of LLCs
           <select name="llcBand" required defaultValue="">
             <option value="" disabled>Select…</option>
-            <option value="2-3">2–3</option>
-            <option value="4-6">4–6</option>
-            <option value="7-10">7–10</option>
+            <option value="1-2">1–2</option>
+            <option value="3-5">3–5</option>
+            <option value="6-10">6–10</option>
             <option value="11+">More than 10</option>
           </select>
         </label>
         <label>Current tools<input name="currentTools" placeholder="QuickBooks, Stessa, spreadsheets…" maxLength={200} /></label>
       </> : <label className="full-field">How can we improve—or help?<textarea name="message" required maxLength={2000} rows={5} /></label>}
-      {formType === 'evaluation' && <label className="full-field">Anything we should know?<textarea name="message" maxLength={2000} rows={3} /></label>}
+      {formType === 'evaluation' && showMessage && <label className="full-field">Anything we should know?<textarea name="message" maxLength={2000} rows={3} /></label>}
       <button type="submit" disabled={status === 'sending'} className="form-button button button-primary">
         {status === 'sending' ? 'Sending…' : (submitLabel || (formType === 'feedback' ? 'Send feedback' : 'Get the check-up'))} <ArrowRight />
       </button>

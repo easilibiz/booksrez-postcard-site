@@ -6,6 +6,13 @@ import { getPersonalizedMessage } from '@/lib/personalization';
 
 export const dynamic = 'force-dynamic';
 
+function marketLabel(marketCode: string) {
+  if (marketCode === 'chicago') return 'Chicago';
+  if (marketCode === 'nyc' || marketCode === 'new-york') return 'New York';
+  if (marketCode === 'nj' || marketCode === 'new-jersey') return 'New Jersey';
+  return marketCode.replaceAll('-', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
 export async function generateMetadata(): Promise<Metadata> {
   return {
     title: 'Your private BooksRez invitation',
@@ -23,7 +30,7 @@ export default async function RecipientPage({ params }: { params: Promise<{ toke
   if (!message) {
     return (
       <main className="recipient-page">
-        <header className="site-header"><a className="brand" href="/">Books<span>Rez</span></a></header>
+        <header className="site-header"><a className="brand" href="/"><span className="brand-name">Books<span>Rez</span></span><span className="brand-market">— for {marketLabel('nyc')}</span></a></header>
         <section className="recipient-hero section-shell recipient-missing">
           <p className="eyebrow">BooksRez</p>
           <h1>This invitation is no longer available.</h1>
@@ -38,7 +45,7 @@ export default async function RecipientPage({ params }: { params: Promise<{ toke
     <main className="recipient-page">
       <VisitTracker token={message.token} />
       <header className="site-header">
-        <a className="brand" href="/">Books<span>Rez</span></a>
+        <a className="brand" href="/"><span className="brand-name">Books<span>Rez</span></span><span className="brand-market">— for {marketLabel(message.marketCode)}</span></a>
         <span className="campaign-mark">A private BooksRez invitation</span>
       </header>
       <section className="recipient-hero section-shell">

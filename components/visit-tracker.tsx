@@ -5,14 +5,14 @@ import { useEffect } from 'react';
 export function VisitTracker({ token }: { token: string }) {
   useEffect(() => {
     const key = `booksrez-visit:${token}`;
-    if (sessionStorage.getItem(key)) return;
-    sessionStorage.setItem(key, '1');
+    const firstVisit = !localStorage.getItem(key);
+    localStorage.setItem(key, '1');
     void fetch('/api/visit', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ token }),
+      body: JSON.stringify({ token, eventId: `${Date.now()}-${Math.random().toString(36).slice(2)}`, visitKind: firstVisit ? 'unique' : 'repeat' }),
       keepalive: true,
-    }).catch(() => sessionStorage.removeItem(key));
+    }).catch(() => {});
   }, [token]);
   return null;
 }

@@ -36,11 +36,26 @@ CREATE TABLE IF NOT EXISTS campaign_events (
   campaign_id text NOT NULL REFERENCES campaigns(id),
   recipient_id text NOT NULL REFERENCES recipient_snapshots(id),
   event_type text NOT NULL,
+  event_key text,
   path text,
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
 CREATE INDEX IF NOT EXISTS campaign_events_campaign_type_created_idx ON campaign_events (campaign_id, event_type, created_at DESC);
+ALTER TABLE campaign_events ADD COLUMN IF NOT EXISTS event_key text;
+CREATE UNIQUE INDEX IF NOT EXISTS campaign_events_event_key_unique_idx ON campaign_events (event_key) WHERE event_key IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS provider_relay_events (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  event_id text NOT NULL UNIQUE,
+  mailpiece_id text NOT NULL,
+  status text NOT NULL,
+  occurred_at timestamptz NOT NULL,
+  received_at timestamptz NOT NULL DEFAULT now(),
+  raw_json jsonb NOT NULL DEFAULT '{}'::jsonb
+);
+
+CREATE INDEX IF NOT EXISTS provider_relay_events_received_idx ON provider_relay_events (received_at DESC);
 
 CREATE TABLE IF NOT EXISTS leads (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
