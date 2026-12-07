@@ -8,6 +8,9 @@ import { campaigns, renderLandingPage, serveVideo } from './booksrez-campaign-pr
 const port = Number(process.env.PORT ?? 47832);
 const appVersion = '1.0.1';
 const reviewUrl = `http://127.0.0.1:${port}`;
+const publicHost = process.env.PUBLIC_HOST ?? 'go.booksrez.com';
+const allowedHosts = new Set([`127.0.0.1:${port}`, publicHost]);
+const allowedOrigins = new Set([reviewUrl, `http://${publicHost}`, `https://${publicHost}`]);
 const reviewCodes = [
   ['ny-sample-a', '/new-york', 'New York · Sample A'],
   ['ny-sample-b', '/new-york', 'New York · Sample B'],
@@ -87,8 +90,8 @@ async function handler(request, response) {
   try {
     const { method } = request;
     const url = new URL(request.url, reviewUrl);
-    if (url.origin !== reviewUrl || request.headers.host !== `127.0.0.1:${port}` ||
-        (request.headers.origin && request.headers.origin !== reviewUrl)) {
+    if (url.origin !== reviewUrl || !allowedHosts.has(request.headers.host) ||
+        (request.headers.origin && !allowedOrigins.has(request.headers.origin))) {
       return send(response, method, 403, 'Forbidden', 'text/plain; charset=utf-8');
     }
 

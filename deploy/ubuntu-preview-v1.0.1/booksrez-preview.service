@@ -9,6 +9,7 @@ ExecStart=/usr/bin/node /srv/booksrez-preview/releases/1.0.1/booksrez-ubuntu-pre
 DynamicUser=yes
 StateDirectory=booksrez-preview
 Environment=PORT=47832
+Environment=PUBLIC_HOST=go.booksrez.com
 Environment=NODE_ENV=production
 UMask=0077
 NoNewPrivileges=yes
