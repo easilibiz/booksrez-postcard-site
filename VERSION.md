@@ -8,3 +8,4 @@ This release includes:
 - Four local QR review destinations: New York Sample A, New York Sample B, New Jersey Sample A, and Chicago Sample A.
 - The 1.0 postcard creative remains frozen as the approved postcard package.
 - Production build verification with `pnpm build`.
+- Ubuntu preview deployment package for `go.booksrez.com`.

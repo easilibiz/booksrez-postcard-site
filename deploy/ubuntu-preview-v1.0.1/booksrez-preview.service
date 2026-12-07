@@ -1,0 +1,24 @@
+[Unit]
+Description=BooksRez private campaign preview version 1.0.1
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/srv/booksrez-preview/releases/1.0.1
+ExecStart=/usr/bin/node /srv/booksrez-preview/releases/1.0.1/booksrez-ubuntu-preview.mjs
+DynamicUser=yes
+StateDirectory=booksrez-preview
+Environment=PORT=47832
+Environment=NODE_ENV=production
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+MemoryMax=256M
+CPUQuota=20%
+Restart=on-failure
+RestartSec=3s
+
+[Install]
+WantedBy=multi-user.target
