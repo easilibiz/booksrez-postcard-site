@@ -1,0 +1,21 @@
+[Unit]
+Description=BooksRez public landing and campaign relay
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=booksrezgo
+Group=booksrezgo
+WorkingDirectory=/srv/booksrez-go/current
+EnvironmentFile=/etc/booksrez-go/production.env
+Environment=NODE_ENV=production HOSTNAME=127.0.0.1 PORT=47833 NEXT_TELEMETRY_DISABLED=1
+ExecStart=/usr/bin/node server.js
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target

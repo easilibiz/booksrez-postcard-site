@@ -14,10 +14,12 @@ export async function POST(request: Request) {
     if (!name || !/^\S+@\S+\.\S+$/.test(email)) return NextResponse.json({ ok: false, error: 'Invalid form' }, { status: 400 });
     const recipientToken = clean(input.recipientToken, 160);
     const recipient = recipientToken ? await findRecipientByToken(recipientToken) : null;
+    if (recipientToken && !recipient) return NextResponse.json({ ok: false, error: 'Invitation unavailable.' }, { status: 404 });
     if (recipient && formType === 'evaluation') {
       await withTransaction(async (client) => {
-        await client.query(`INSERT INTO leads (campaign_id,recipient_id,name,email,llc_band,current_tools,message) VALUES ($1,$2,$3,$4,$5,$6,$7)`, [recipient.campaignId, recipient.recipientId, name, email, clean(input.llcBand, 30) || null, clean(input.currentTools, 200) || null, clean(input.message, 2000) || null]);
-        await client.query(`INSERT INTO campaign_events (campaign_id,recipient_id,event_type,path) VALUES ($1,$2,'lead_submitted',$3)`, [recipient.campaignId, recipient.recipientId, `/r/${recipientToken}`]);
+        await client.query('SELECT id FROM campaigns WHERE id=$1 FOR UPDATE', [recipient.campaignId]);
+        const { rows } = await client.query<{ id: string }>(`INSERT INTO leads (campaign_id,recipient_id,name,email,llc_band,current_tools,message) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id`, [recipient.campaignId, recipient.recipientId, name, email, clean(input.llcBand, 30) || null, clean(input.currentTools, 200) || null, clean(input.message, 2000) || null]);
+        await client.query(`INSERT INTO campaign_events (campaign_id,recipient_id,event_type,lead_id) VALUES ($1,$2,'lead_submitted',$3)`, [recipient.campaignId, recipient.recipientId, rows[0].id]);
       });
       return NextResponse.json({ ok: true });
     }

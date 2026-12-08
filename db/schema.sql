@@ -71,6 +71,8 @@ CREATE TABLE IF NOT EXISTS leads (
 );
 
 CREATE INDEX IF NOT EXISTS leads_campaign_status_created_idx ON leads (campaign_id, status, created_at DESC);
+ALTER TABLE campaign_events ADD COLUMN IF NOT EXISTS lead_id bigint REFERENCES leads(id);
+CREATE INDEX IF NOT EXISTS campaign_events_campaign_cursor_idx ON campaign_events (campaign_id, id);
 
 CREATE TABLE IF NOT EXISTS feedback (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

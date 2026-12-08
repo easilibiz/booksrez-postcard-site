@@ -1,5 +1,6 @@
 import { ArrowRight, CheckCircle2, MapPin, ShieldCheck } from 'lucide-react';
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { ContactForm } from '@/components/contact-form';
 import { VisitTracker } from '@/components/visit-tracker';
 import { getPersonalizedMessage } from '@/lib/personalization';
@@ -27,19 +28,7 @@ export default async function RecipientPage({ params }: { params: Promise<{ toke
   const { token } = await params;
   const message = await getPersonalizedMessage(token);
 
-  if (!message) {
-    return (
-      <main className="recipient-page">
-        <header className="site-header"><a className="brand" href="/"><span className="brand-name">Books<span>Rez</span></span><span className="brand-market">— for {marketLabel('nyc')}</span></a></header>
-        <section className="recipient-hero section-shell recipient-missing">
-          <p className="eyebrow">BooksRez</p>
-          <h1>This invitation is no longer available.</h1>
-          <p className="lede">You can still learn about multi-LLC real-estate bookkeeping on our main website.</p>
-          <a className="button button-primary" href="/">Visit BooksRez <ArrowRight /></a>
-        </section>
-      </main>
-    );
-  }
+  if (!message) notFound();
 
   return (
     <main className="recipient-page">
@@ -55,6 +44,9 @@ export default async function RecipientPage({ params }: { params: Promise<{ toke
           {message.body.map((paragraph) => <p className="lede" key={paragraph}>{paragraph}</p>)}
           <a className="button button-primary" href="#conversation">{message.ctaLabel} <ArrowRight /></a>
           <p className="privacy-note"><ShieldCheck /> Personalization uses a campaign snapshot. LLC names, addresses, and parcel records stay off this website.</p>
+          <video controls preload="none" aria-label="65-second BooksRez demo" style={{ width: '100%', marginTop: 20 }}>
+            <source src="/booksrez-customer-intro-review.mp4" type="video/mp4" />
+          </video>
         </div>
         <aside className="portfolio-card">
           <p className="card-kicker">Why you received this</p>

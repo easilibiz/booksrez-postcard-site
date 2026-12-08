@@ -17,6 +17,7 @@ RUN groupadd --system --gid 1001 nodejs && useradd --system --uid 1001 --gid nod
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
+COPY --chown=nextjs:nodejs deploy/ubuntu-preview-v1.0.1/booksrez-customer-intro-review.mp4 ./public/booksrez-customer-intro-review.mp4
 COPY --from=builder --chown=nextjs:nodejs /app/db/schema.sql ./db/schema.sql
 COPY --from=builder --chown=nextjs:nodejs /app/scripts/migrate.mjs ./scripts/migrate.mjs
 COPY --from=builder --chown=nextjs:nodejs /app/scripts/import-campaign.mjs ./scripts/import-campaign.mjs
